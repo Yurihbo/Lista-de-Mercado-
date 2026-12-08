@@ -80,10 +80,10 @@
     try {
       scanner = new Html5Qrcode('barcode-reader', {formatsToSupport: [
         Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
-        Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E
+        Html5QrcodeSupportedFormats.UPC_A
       ]});
       const current = scanner;
-      await current.start({facingMode: 'environment'}, {fps: 10, qrbox: (w,h) => ({width: Math.floor(w*.85),height: Math.floor(h*.4)})}, decoded => {
+      await current.start({facingMode: 'environment'}, {fps: 10, qrbox: (w,h) => ({width: Math.max(50, Math.floor(w*.85)),height: Math.max(50, Math.floor(h*.4))})}, decoded => {
         if (token === generation && dialog.open && !starting) lookup(decoded);
       }, () => {});
       if (token !== generation || !dialog.open) {
