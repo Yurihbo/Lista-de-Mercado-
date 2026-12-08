@@ -31,6 +31,23 @@
     confirm.hidden = true;
     status.textContent = 'Escaneie ou digite o código de barras.';
   }
+  async function findPrice(value, signal) {
+    try {
+      const cutoff = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+      const query = new URLSearchParams({product_code: value, currency: 'BRL', type: 'PRODUCT', date__gte: cutoff, order_by: '-date', size: '30'});
+      const response = await fetch('https://prices.openfoodfacts.org/api/v1/prices?' + query, {signal});
+      if (!response.ok) return null;
+      const data = await response.json();
+      const today = new Date().toISOString().slice(0, 10);
+      return (Array.isArray(data.items) ? data.items : []).filter(p =>
+        p.product_code === value && p.currency === 'BRL' && p.type === 'PRODUCT' &&
+        p.price != null && Number.isFinite(Number(p.price)) && Number(p.price) > 0 &&
+        (!p.price_per || p.price_per === 'UNIT') && !p.price_is_discounted &&
+        typeof p.date === 'string' && p.date >= cutoff && p.date <= today &&
+        (!p.location?.osm_address_country_code || p.location.osm_address_country_code.toUpperCase() === 'BR')
+      ).sort((a,b) => b.date.localeCompare(a.date))[0] || null;
+    } catch { return null; }
+  }
   async function lookup(raw) {
     const value = raw.trim();
     if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(value)) {
@@ -50,15 +67,17 @@
     status.textContent = 'Consultando produto…';
     await stop();
     if (token !== generation || !dialog.open) return;
+    controller = new AbortController();
+    const priceController = controller;
+    const priceTimeout = setTimeout(() => priceController.abort(), 9000);
+    const quotePromise = findPrice(value, priceController.signal).finally(() => clearTimeout(priceTimeout));
     const saved = memory[value];
     if (saved && typeof saved.name === 'string' && Number.isFinite(saved.price)) {
       name.value = saved.name;
       price.value = saved.price.toFixed(2).replace('.', ',');
       status.textContent = 'Último preço salvo neste aparelho. Confira o preço atual.';
     } else {
-      controller = new AbortController();
-      const signal = controller.signal;
-      const timeout = setTimeout(() => controller.abort(), 9000);
+      const signal = priceController.signal;
       async function findProduct(host) {
         try {
           const response = await fetch('https://' + host + '/api/v2/product/' + value + '.json?fields=product_name,product_name_pt,brands,quantity', {signal});
@@ -75,9 +94,20 @@
         if (token !== generation || !dialog.open) return;
         if (!name.value.trim()) name.value = (found.find(Boolean) || '').slice(0, 200);
         status.textContent = name.value ? 'Confira o produto e informe o preço.' : 'Não identificado. Informe o nome e o preço.';
-      } finally { clearTimeout(timeout); }
+      } catch { status.textContent = 'Informe nome e preço manualmente.'; }
     }
+    const quote = await quotePromise;
     if (token === generation && dialog.open) {
+      if (quote) {
+        if (!name.value.trim()) name.value = String(quote.product?.product_name || quote.product_name || '').slice(0, 200);
+        const store = [quote.location?.osm_name || quote.location?.osm_brand, quote.location?.osm_address_city].filter(Boolean).join(' — ');
+        if (!price.value.trim() || (saved && price.value === saved.price.toFixed(2).replace('.', ','))) {
+          price.value = Number(quote.price).toFixed(2).replace('.', ',');
+          status.textContent = 'Referência Open Prices: ' + (store ? store + ' · ' : '') + quote.date.split('-').reverse().join('/') + '. Confira na prateleira.';
+        }
+      } else if (!price.value.trim()) {
+        status.textContent = name.value.trim() ? 'Produto identificado. Sem preço recente em reais; informe o valor.' : 'Sem dados disponíveis. Informe nome e preço.';
+      }
       busy = false;
       confirm.disabled = false;
       (name.value.trim() ? price : name).focus();
