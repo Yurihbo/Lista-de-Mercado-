@@ -1,4 +1,4 @@
-const CACHE_NAME = "lista-mercado-v6"; // 🔥 muda versão sempre que atualizar
+const CACHE_NAME = "lista-mercado-v7"; // 🔥 muda versão sempre que atualizar
 
 const urlsToCache = [
   "./",
