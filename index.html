@@ -43,23 +43,29 @@
   Compartilhar no WhatsApp
 </button>
 
-<button id="barcode-open" type="button">▥ Escanear código de barras</button>
+<button id="barcode-open" type="button">▥ Escanear produto</button>
 <dialog id="barcode-dialog" aria-labelledby="barcode-title">
   <form id="barcode-form">
     <h2 id="barcode-title">Adicionar produto</h2>
     <button type="button" id="barcode-camera">Abrir câmera</button>
-    <div id="barcode-reader"></div>
-    <label for="barcode-code">Código de barras</label>
-    <input id="barcode-code" inputmode="numeric" maxlength="14" required>
-    <button type="button" id="barcode-lookup">Consultar produto</button>
+    <div id="barcode-reader" hidden></div>
     <p id="barcode-status" role="status"></p>
-    <label for="barcode-name">Nome do produto</label>
-    <input id="barcode-name" required maxlength="200">
-    <label for="barcode-price">Preço (R$)</label>
-    <input id="barcode-price" inputmode="decimal" placeholder="0,00" required>
+    <div id="barcode-fields" hidden>
+      <label for="barcode-name">Produto</label>
+      <input id="barcode-name" maxlength="200" placeholder="Nome do produto">
+      <label for="barcode-price">Preço (R$)</label>
+      <input id="barcode-price" inputmode="decimal" placeholder="0,00">
+    </div>
+    <details id="barcode-manual">
+      <summary>Digitar manualmente</summary>
+      <label for="barcode-code">Código de barras (opcional)</label>
+      <input id="barcode-code" inputmode="numeric" maxlength="14" placeholder="Código">
+      <button type="button" id="barcode-lookup">Buscar código</button>
+      <button type="button" id="barcode-manual-entry">Cadastrar sem código</button>
+    </details>
     <div class="barcode-actions">
       <button type="button" id="barcode-cancel">Cancelar</button>
-      <button type="submit" id="barcode-confirm">Adicionar à lista</button>
+      <button type="submit" id="barcode-confirm" hidden>Adicionar à lista</button>
     </div>
   </form>
 </dialog>
