@@ -48,6 +48,16 @@
       ).sort((a,b) => b.date.localeCompare(a.date))[0] || null;
     } catch { return null; }
   }
+  async function findPrecoMelhor(value, signal) {
+    try {
+      const url = new URL('https://lista-de-mercado-api.yuridesousasilva.workers.dev/produto');
+      url.searchParams.set('ean', value);
+      const response = await fetch(url, {signal});
+      if (!response.ok) return null;
+      const product = await response.json();
+      return product.ean === value ? product : null;
+    } catch { return null; }
+  }
   async function lookup(raw) {
     const value = raw.trim();
     if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(value)) {
@@ -100,15 +110,33 @@
     }
 
     async function applyPrice() {
-      const quote = await findPrice(value, signal);
-      if (!active() || signal.aborted || !quote) return;
+      const fallback = findPrice(value, signal);
+      const product = await findPrecoMelhor(value, signal);
+      if (!active()) return;
+      if (!nameEdited && !name.value.trim() && typeof product?.name === 'string') {
+        name.value = product.name.slice(0, 200);
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      const cutoff = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+      const preferred = (Array.isArray(product?.prices) ? product.prices : []).filter(row => {
+        const date = typeof row?.date === 'string' ? row.date.slice(0, 10) : '';
+        return /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= cutoff && date <= today &&
+          Number.isFinite(row.price) && row.price > 0;
+      }).sort((a, b) => b.date.localeCompare(a.date))[0];
+      const quote = preferred || await fallback;
+      if (!active() || !quote) return;
       if (!nameEdited && !name.value.trim()) {
         name.value = String(quote.product?.product_name || quote.product_name || '').slice(0, 200);
       }
       if (priceEdited) return;
       price.value = Number(quote.price).toFixed(2).replace('.', ',');
-      const store = [quote.location?.osm_name || quote.location?.osm_brand, quote.location?.osm_address_city].filter(Boolean).join(' — ');
-      status.textContent = 'Referência Open Prices: ' + (store ? store + ' · ' : '') + quote.date.split('-').reverse().join('/') + '. Confira na prateleira.';
+      const store = (preferred
+        ? [quote.store, quote.city]
+        : [quote.location?.osm_name || quote.location?.osm_brand, quote.location?.osm_address_city]
+      ).filter(Boolean).join(' — ');
+      const date = quote.date.slice(0, 10).split('-').reverse().join('/');
+      status.textContent = 'Referência ' + (preferred ? 'PreçoMelhor' : 'Open Prices') +
+        ': ' + (store ? store + ' · ' : '') + date + '. Confira na prateleira.';
       quoteFound = true;
     }
 
