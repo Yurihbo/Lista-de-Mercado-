@@ -43,11 +43,33 @@
   Compartilhar no WhatsApp
 </button>
 
+<button id="barcode-open" type="button">▥ Escanear código de barras</button>
+<dialog id="barcode-dialog" aria-labelledby="barcode-title">
+  <form id="barcode-form">
+    <h2 id="barcode-title">Adicionar produto</h2>
+    <button type="button" id="barcode-camera">Abrir câmera</button>
+    <div id="barcode-reader"></div>
+    <label for="barcode-code">Código de barras</label>
+    <input id="barcode-code" inputmode="numeric" maxlength="14" required>
+    <button type="button" id="barcode-lookup">Consultar produto</button>
+    <p id="barcode-status" role="status"></p>
+    <label for="barcode-name">Nome do produto</label>
+    <input id="barcode-name" required maxlength="200">
+    <label for="barcode-price">Preço (R$)</label>
+    <input id="barcode-price" inputmode="decimal" placeholder="0,00" required>
+    <div class="barcode-actions">
+      <button type="button" id="barcode-cancel">Cancelar</button>
+      <button type="submit" id="barcode-confirm">Adicionar à lista</button>
+    </div>
+  </form>
+</dialog>
 <div id="total-container" aria-live="polite">
   Total: R$ 0,00
 </div>
 
 <script src="script.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script defer src="barcode.js"></script>
 
 <!-- PWA register -->
 <script>

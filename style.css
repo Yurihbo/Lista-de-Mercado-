@@ -334,3 +334,18 @@ input, button {
 #share-button:active {
   transform: scale(0.96);
 }
+
+/* Leitor de produtos */
+#barcode-open { background: #be123c; color: white; border: 0; border-radius: 10px; padding: 12px; margin: 8px 0; cursor: pointer; }
+#barcode-dialog { box-sizing: border-box; width: min(92vw, 440px); max-height: 88vh; overflow: auto; border: 0; border-radius: 16px; padding: 20px; background: #fff; color: #222; }
+#barcode-dialog::backdrop { background: rgba(0,0,0,.65); }
+#barcode-form { display: grid; gap: 9px; text-align: left; }
+#barcode-form h2 { margin: 0 0 6px; font-size: 1.3rem; }
+#barcode-form input { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: 16px; color: #222; background: white; }
+#barcode-form button { width: auto; margin: 0; padding: 10px; border: 0; border-radius: 8px; background: #be123c; color: white; cursor: pointer; font-size: 14px; }
+#barcode-form button:disabled { opacity: .5; cursor: default; }
+#barcode-form #barcode-cancel { background: #555; }
+#barcode-reader { width: 100%; overflow: hidden; }
+#barcode-status { margin: 0; font-size: .9rem; color: #555; }
+.barcode-actions { display: flex; gap: 8px; }
+.barcode-actions button { flex: 1; }
